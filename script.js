@@ -27,7 +27,7 @@ const sampleWeather = {
   current: {
     tempC: 29,
     feelsLikeC: 31,
-    condition: "sunny", // sunny | cloudy | rain | clear
+    condition: "rain", // sunny | cloudy | rain | clear
     humidity: 72,
     windKmh: 14,
     pressure: 1012,
