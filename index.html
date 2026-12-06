@@ -1,53 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WeatherNow - City Weather Dashboard</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WeatherNow — City Weather Dashboard</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
-<body>
-  <main class="container">
-    <header class="header">
-      <h1>WeatherNow</h1>
-      <p>City Weather Dashboard</p>
+<body data-condition="sunny">
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="logo">🌦️ <span>Weather<b>Now</b></span></div>
+      <div class="unit-toggle" role="group" aria-label="Temperature unit">
+        <button id="btnC" class="unit-btn active">°C</button>
+        <button id="btnF" class="unit-btn">°F</button>
+      </div>
     </header>
 
-    <form class="search-form" id="searchForm">
-      <label for="cityInput">Enter city name</label>
-      <div class="search-row">
-        <input type="text" id="cityInput" placeholder="e.g. Abuja, Lagos, Gombe" aria-label="Enter city name">
-        <button type="submit">Search</button>
+    <form id="searchForm" class="search-card" novalidate>
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="cityInput" type="text" placeholder="Search city — try Lagos, Abuja, London..." autocomplete="off" />
       </div>
+      <button type="submit" class="search-btn">Search →</button>
+      <p id="searchMsg" class="search-msg" aria-live="polite"></p>
     </form>
 
-    <section class="current-card">
-      <div>
-        <h2 class="city-name">Abuja</h2>
-        <p class="condition">Sunny</p>
-      </div>
-      <div class="current-main">
-        <span class="current-icon">☀️</span>
-        <span class="current-temp">32°C</span>
-      </div>
-      <div class="current-details">
-        <p>Wind: <strong>12 km/h</strong></p>
-        <p>Humidity: <strong>45%</strong></p>
-        <p>Feels like: <strong>34°C</strong></p>
-      </div>
-    </section>
+    <!-- Filled by renderCurrent() -->
+    <section id="currentCard" class="current-card"></section>
 
-    <h3 class="forecast-title">7-Day Forecast</h3>
-    <section class="forecast-row">
-      <article class="forecast-card"><p>Mon</p><span>☀️</span><p>32° / 24°</p></article>
-      <article class="forecast-card"><p>Tue</p><span>⛅</span><p>31° / 23°</p></article>
-      <article class="forecast-card"><p>Wed</p><span>🌧️</span><p>28° / 22°</p></article>
-      <article class="forecast-card"><p>Thu</p><span>🌧️</span><p>27° / 21°</p></article>
-      <article class="forecast-card"><p>Fri</p><span>☀️</span><p>31° / 23°</p></article>
-      <article class="forecast-card"><p>Sat</p><span>☀️</span><p>33° / 24°</p></article>
-      <article class="forecast-card"><p>Sun</p><span>⛅</span><p>30° / 23°</p></article>
-    </section>
+    <section class="stats-row" id="statsRow"></section>
+
+    <div class="section-head">
+      <h2>7-Day Forecast</h2>
+      <span id="forecastMeta">Updated just now</span>
+    </div>
+
+    <!-- Filled by renderForecast() - NOTHING hard-coded here -->
+    <section id="forecastGrid" class="forecast-grid"></section>
+
+    <footer class="footer">Built with vanilla JS • Data from <code>sampleWeather</code> in script.js • Week 2 @ SkillMe</footer>
   </main>
-  <script src="script.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
