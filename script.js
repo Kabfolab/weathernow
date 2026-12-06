@@ -1,4 +1,26 @@
 // ---------- DATA: Change a value here -> page changes after refresh ----------
+
+// Helper: gives you "2026-12-06" for today, "2026-12-07" for tomorrow, etc.
+function dateForOffset(daysFromToday) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+// Only the weather values - dates are auto now
+const dailyTemplate = [
+  { highC: 31, lowC: 25, condition: "sunny" },
+  { highC: 30, lowC: 25, condition: "cloudy" },
+  { highC: 29, lowC: 24, condition: "rain" },
+  { highC: 30, lowC: 25, condition: "sunny" },
+  { highC: 28, lowC: 24, condition: "rain" },
+  { highC: 31, lowC: 26, condition: "sunny" },
+  { highC: 30, lowC: 25, condition: "cloudy" },
+];
+
 const sampleWeather = {
   city: "Lagos",
   country: "Nigeria",
@@ -12,15 +34,11 @@ const sampleWeather = {
     uv: "High",
     updated: "Updated just now"
   },
-  daily: [
-    { date: "2026-12-02", highC: 31, lowC: 25, condition: "sunny" },
-    { date: "2026-12-03", highC: 30, lowC: 25, condition: "cloudy" },
-    { date: "2026-12-04", highC: 29, lowC: 24, condition: "rain" },
-    { date: "2026-12-05", highC: 30, lowC: 25, condition: "sunny" },
-    { date: "2026-12-06", highC: 28, lowC: 24, condition: "rain" },
-    { date: "2026-12-07", highC: 31, lowC: 26, condition: "sunny" },
-    { date: "2026-12-08", highC: 30, lowC: 25, condition: "cloudy" },
-  ]
+  // Auto dates: index 0 = today, 1 = tomorrow, etc.
+  daily: dailyTemplate.map((day, i) => ({
+    date: dateForOffset(i),
+    ...day
+  }))
 };
 
 // ---------- STATE ----------
@@ -36,10 +54,11 @@ function getWeatherEmoji(condition) {
   return map[condition?.toLowerCase()] || "🌤️";
 }
 function dayName(dateString) {
-  return new Date(dateString).toLocaleDateString("en-IN", { weekday: "short" });
+  // T12:00:00 stops it from shifting to yesterday in Nigeria time
+  return new Date(dateString + "T12:00:00").toLocaleDateString("en-NG", { weekday: "short" });
 }
 function fullDate(dateString) {
-  return new Date(dateString).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return new Date(dateString + "T12:00:00").toLocaleDateString("en-NG", { day: "numeric", month: "short" });
 }
 
 // ---------- RENDER: CURRENT ----------
