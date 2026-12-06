@@ -1,23 +1,14 @@
-# WeatherNow: City Weather Dashboard
+# WeatherNow — Week 2
 
-Week 1 - Full Stack Engineer Virtual Internship at SkillMe
+Dynamic weather dashboard built with vanilla HTML, CSS & JS.
 
-Static layout for a weather app built with HTML & CSS. Layout  to plug in real weather data later.
+Week 2 features:
+- Data in `sampleWeather` object (current + 7-day forecast)
+- `renderCurrent()` + `renderForecast()` render all cards via template literals
+- `getWeatherEmoji()` + `toFahrenheit()` helpers
+- °C / °F toggle re-renders every temperature (stores °C only, no drift)
+- Search form: prevents reload, rejects empty input, shows typed city
+- Stretch: background changes by condition (sunny / cloudy / rain)
 
-## Features
-- Search bar with visible label
-- Current weather card comprising city, temperature, condition, wind speed, humidity
-- 7 forecast cards with day, icon, max/min temperature
-- Flexbox layout + CSS variables, no inline styles
-
-## Tech Used
-HTML, CSS, JavaScript (placeholder for now; to be used later), Flexbox, CSS Variables
-
-## How to Run
-Just open `index.html` with your browser.
-
-## Live Demo
-https://kabfolab.github.io/weathernow
-
-## Repo
-https://github.com/kabfolab/weathernow
+Run:Open `index.html` or Live Server
+Test: Change a temp in `script.js` → refresh → page changes
