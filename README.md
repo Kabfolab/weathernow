@@ -10,5 +10,9 @@ Week 2 features:
 - Search form: prevents reload, rejects empty input, shows typed city
 - Stretch: background changes by condition (sunny / cloudy / rain)
 
+- Change background based on weather condition; change rain to sunny in script.js and the background changes to sunny on refresh.
+
 Run:Open `index.html` or Live Server
-Test: Change a temp in `script.js` → refresh → page changes
+https://kabfolab.github.io/weathernow/
+
+
