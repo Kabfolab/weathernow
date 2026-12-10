@@ -1,9 +1,10 @@
 // ---------- STATE ----------
+// Only the city — everything else comes from Open-Meteo
 let unit = "C";
 let sampleWeather = {
-  city: "Lagos",
-  country: "Nigeria",
-  current: { tempC: 29, feelsLikeC: 31, condition: "rain", humidity: 72, windKmh: 14, pressure: 1012, uv: "Low", updated: "Updated just now" },
+  city: "Jos",
+  country: "",
+  current: null,
   daily: []
 };
 
@@ -13,7 +14,7 @@ function formatTemp(c) { return unit === "C" ? `${Math.round(c)}°C` : `${toFahr
 function dayName(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-NG", { weekday: "short" }); }
 function fullDate(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-NG", { day: "numeric", month: "short" }); }
 
-// ---------- NEW WEEK 3: weather_code -> your condition names ----------
+// ---------- WEEK 3: weather_code -> your condition names ----------
 function codeToCondition(code) {
   if (code === 0 || code === 1) return "sunny";
   if (code === 2 || code === 3) return "cloudy";
@@ -29,7 +30,7 @@ function getWeatherEmoji(condition) {
   return map[condition] || "🌤️";
 }
 
-// ---------- NEW WEEK 3: API ----------
+// ---------- WEEK 3: API ----------
 async function getCoordinates(city) {
   const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
   if (!res.ok) throw new Error("network");
@@ -110,6 +111,12 @@ function renderForecast(days) {
   `).join("");
 }
 function renderAll() {
+  if (!sampleWeather.current) {
+    document.getElementById("currentCard").innerHTML = `<p style="padding:20px;font-weight:700">⏳ Loading live weather for ${sampleWeather.city}...</p>`;
+    document.getElementById("forecastGrid").innerHTML = "";
+    document.getElementById("statsRow").innerHTML = "";
+    return;
+  }
   renderCurrent(sampleWeather);
   renderForecast(sampleWeather.daily);
   document.getElementById("forecastMeta").textContent = sampleWeather.current.updated;
@@ -169,4 +176,6 @@ searchForm.addEventListener("submit", (e) => {
 });
 
 // ---------- INIT ----------
-searchCity("Lagos");
+// Show loading first, then load Lagos from real API
+renderAll();
+searchCity("Jos");
