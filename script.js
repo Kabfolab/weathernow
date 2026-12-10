@@ -1,71 +1,81 @@
-// ---------- DATA: Change a value here -> page changes after refresh ----------
-
-// Helper: gives you "2026-12-06" for today, "2026-12-07" for tomorrow, etc.
-function dateForOffset(daysFromToday) {
-  const d = new Date();
-  d.setDate(d.getDate() + daysFromToday);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-// Only the weather values - dates are auto now
-const dailyTemplate = [
-  { highC: 31, lowC: 25, condition: "sunny" },
-  { highC: 30, lowC: 25, condition: "cloudy" },
-  { highC: 29, lowC: 24, condition: "rain" },
-  { highC: 30, lowC: 25, condition: "sunny" },
-  { highC: 28, lowC: 24, condition: "rain" },
-  { highC: 31, lowC: 26, condition: "sunny" },
-  { highC: 30, lowC: 25, condition: "cloudy" },
-];
-
-const sampleWeather = {
+// ---------- STATE ----------
+let unit = "C";
+let sampleWeather = {
   city: "Lagos",
   country: "Nigeria",
-  current: {
-    tempC: 29,
-    feelsLikeC: 31,
-    condition: "rain", // sunny | cloudy | rain | clear
-    humidity: 72,
-    windKmh: 14,
-    pressure: 1012,
-    uv: "High",
-    updated: "Updated just now"
-  },
-  // Auto dates: index 0 = today, 1 = tomorrow, etc.
-  daily: dailyTemplate.map((day, i) => ({
-    date: dateForOffset(i),
-    ...day
-  }))
+  current: { tempC: 29, feelsLikeC: 31, condition: "rain", humidity: 72, windKmh: 14, pressure: 1012, uv: "Low", updated: "Updated just now" },
+  daily: []
 };
-
-// ---------- STATE ----------
-let unit = "C"; // C | F
 
 // ---------- HELPERS ----------
 function toFahrenheit(c) { return Math.round(c * 9 / 5 + 32); }
-function formatTemp(c) {
-  return unit === "C" ? `${Math.round(c)}°C` : `${toFahrenheit(c)}°F`;
+function formatTemp(c) { return unit === "C" ? `${Math.round(c)}°C` : `${toFahrenheit(c)}°F`; }
+function dayName(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-NG", { weekday: "short" }); }
+function fullDate(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-NG", { day: "numeric", month: "short" }); }
+
+// ---------- NEW WEEK 3: weather_code -> your condition names ----------
+function codeToCondition(code) {
+  if (code === 0 || code === 1) return "sunny";
+  if (code === 2 || code === 3) return "cloudy";
+  if (code === 45 || code === 48) return "cloudy";
+  if (code >= 51 && code <= 67) return "rain";
+  if (code >= 80 && code <= 82) return "rain";
+  if (code >= 71 && code <= 77 || code === 85 || code === 86) return "snow";
+  if (code >= 95) return "storm";
+  return "cloudy";
 }
 function getWeatherEmoji(condition) {
   const map = { sunny: "☀️", clear: "🌤️", cloudy: "☁️", rain: "🌧️", storm: "⛈️", snow: "❄️" };
-  return map[condition?.toLowerCase()] || "🌤️";
+  return map[condition] || "🌤️";
 }
-function dayName(dateString) {
-  // T12:00:00 stops it from shifting to yesterday in Nigeria time
-  return new Date(dateString + "T12:00:00").toLocaleDateString("en-NG", { weekday: "short" });
+
+// ---------- NEW WEEK 3: API ----------
+async function getCoordinates(city) {
+  const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+  if (!res.ok) throw new Error("network");
+  const data = await res.json();
+  if (!data.results || data.results.length === 0) return null;
+  return data.results[0];
 }
-function fullDate(dateString) {
-  return new Date(dateString + "T12:00:00").toLocaleDateString("en-NG", { day: "numeric", month: "short" });
+
+async function getWeather(lat, lon) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,apparent_temperature,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("network");
+  return await res.json();
+}
+
+// Convert API data -> same shape as your Week 2 sampleWeather
+function mapApiToSample(place, api) {
+  const cur = api.current;
+  const daily = api.daily;
+  const cond = codeToCondition(cur.weather_code);
+  return {
+    city: place.name,
+    country: place.country || "",
+    current: {
+      tempC: Math.round(cur.temperature_2m),
+      feelsLikeC: Math.round(cur.apparent_temperature),
+      condition: cond,
+      humidity: cur.relative_humidity_2m,
+      windKmh: Math.round(cur.wind_speed_10m),
+      pressure: Math.round(cur.pressure_msl || 1012),
+      uv: cond === "sunny" ? "High" : "Low",
+      updated: "Live • Open-Meteo"
+    },
+    daily: daily.time.map((date, i) => ({
+      date: date,
+      highC: Math.round(daily.temperature_2m_max[i]),
+      lowC: Math.round(daily.temperature_2m_min[i]),
+      condition: codeToCondition(daily.weather_code[i])
+    }))
+  };
 }
 
 // ---------- RENDER: CURRENT ----------
 function renderCurrent(data) {
   const c = data.current;
   document.body.dataset.condition = c.condition;
-
   document.getElementById("currentCard").innerHTML = `
     <div class="current-left">
       <p>📍 ${data.city}, ${data.country}</p>
@@ -80,7 +90,6 @@ function renderCurrent(data) {
       <div class="feels">H: ${formatTemp(data.daily[0].highC)} • L: ${formatTemp(data.daily[0].lowC)}</div>
     </div>
   `;
-
   document.getElementById("statsRow").innerHTML = `
     <div class="stat"><small>💧 Humidity</small><strong>${c.humidity}%</strong></div>
     <div class="stat"><small>💨 Wind</small><strong>${c.windKmh} km/h</strong></div>
@@ -88,8 +97,6 @@ function renderCurrent(data) {
     <div class="stat"><small>☀️ UV Index</small><strong>${c.uv}</strong></div>
   `;
 }
-
-// ---------- RENDER: FORECAST ----------
 function renderForecast(days) {
   document.getElementById("forecastGrid").innerHTML = days.map((d, i) => `
     <article class="day-card ${i === 0 ? "today" : ""}">
@@ -102,8 +109,6 @@ function renderForecast(days) {
     </article>
   `).join("");
 }
-
-// ---------- RENDER ALL ----------
 function renderAll() {
   renderCurrent(sampleWeather);
   renderForecast(sampleWeather.daily);
@@ -115,34 +120,53 @@ function setUnit(newUnit) {
   unit = newUnit;
   document.getElementById("btnC").classList.toggle("active", unit === "C");
   document.getElementById("btnF").classList.toggle("active", unit === "F");
-  renderAll(); // re-render converts EVERY temp, no drift because we store C only
+  renderAll();
 }
 document.getElementById("btnC").addEventListener("click", () => setUnit("C"));
 document.getElementById("btnF").addEventListener("click", () => setUnit("F"));
 
-// ---------- SEARCH ----------
-document.getElementById("searchForm").addEventListener("submit", (e) => {
-  e.preventDefault(); // no reload
-  const input = document.getElementById("cityInput");
-  const msg = document.getElementById("searchMsg");
-  const city = input.value.trim();
+// ---------- SEARCH - WEEK 3 REAL API ----------
+const searchForm = document.getElementById("searchForm");
+const searchBtn = searchForm.querySelector(".search-btn");
 
-  if (!city) {
-    msg.textContent = "⚠️ Please enter a city name before searching.";
+async function searchCity(city) {
+  const msg = document.getElementById("searchMsg");
+  msg.textContent = "⏳ Loading...";
+  msg.classList.add("ok");
+  searchBtn.disabled = true;
+  searchBtn.textContent = "Loading...";
+  try {
+    const place = await getCoordinates(city);
+    if (!place) {
+      msg.textContent = "❌ City not found — try another city.";
+      msg.classList.remove("ok");
+      return;
+    }
+    const apiData = await getWeather(place.latitude, place.longitude);
+    sampleWeather = mapApiToSample(place, apiData);
+    msg.textContent = `✅ Showing live weather for ${place.name}`;
+    msg.classList.add("ok");
+    renderAll();
+  } catch (e) {
+    msg.textContent = "⚠️ Network error. Check your connection and try again.";
     msg.classList.remove("ok");
-    input.focus();
+  } finally {
+    searchBtn.disabled = false;
+    searchBtn.textContent = "Search →";
+  }
+}
+
+searchForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("cityInput");
+  const city = input.value.trim();
+  if (!city) {
+    document.getElementById("searchMsg").textContent = "⚠️ Please enter a city name before searching.";
     return;
   }
-
-  // Week 2: show typed city for now (real API comes in Week 3)
-  sampleWeather.city = city.charAt(0).toUpperCase() + city.slice(1);
-  sampleWeather.country = "—";
-  sampleWeather.current.updated = "Showing demo data";
-  msg.textContent = `✅ Showing weather for ${sampleWeather.city} (demo data)`;
-  msg.classList.add("ok");
   input.value = "";
-  renderAll();
+  searchCity(city);
 });
 
 // ---------- INIT ----------
-renderAll();
+searchCity("Lagos");
