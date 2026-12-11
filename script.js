@@ -175,6 +175,11 @@ searchForm.addEventListener("submit", (e) => {
   searchCity(city);
 });
 
+// ---------- QUICK CITIES ----------
+document.querySelectorAll(".quick-cities button").forEach(btn => {
+  btn.addEventListener("click", () => searchCity(btn.dataset.city));
+});
+
 // ---------- INIT ----------
 // Show loading first, then load Lagos from real API
 renderAll();
