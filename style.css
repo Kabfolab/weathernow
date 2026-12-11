@@ -19,10 +19,16 @@ body[data-condition="storm"]{background:linear-gradient(135deg,#0f172a,#334155,#
 .unit-btn.active{background:#0f172a;color:#fff}
 .search-card{background:var(--card);backdrop-filter:blur(12px);border-radius:20px;padding:14px;display:flex;gap:10px;flex-wrap:wrap;box-shadow:0 16px 40px rgba(0,0,0,.12)}
 .search-input-wrap{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:#f1f5f9;border-radius:14px;padding:0 14px}
+.search-input-wrap{min-width:0}
+.search-input-wrap input{min-width:0;text-overflow:ellipsis}
 .search-input-wrap input{border:0;outline:0;background:transparent;padding:14px 0;width:100%;font-size:15px;font-weight:600}
 .search-btn{background:#0f172a;color:#fff;border:0;padding:13px 22px;border-radius:14px;font-weight:800;cursor:pointer}
 .search-msg{width:100%;font-size:13px;font-weight:600;color:#dc2626;min-height:18px}
 .search-msg.ok{color:#059669}
+.quick-cities{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.quick-cities::-webkit-scrollbar{display:none}
+.quick-cities button{flex:0 0 auto;border:0;background:rgba(255,255,255,.92);padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.10)}
+.quick-cities button:active{background:#0f172a;color:#fff}
 .current-card{background:var(--card);border-radius:28px;padding:28px;margin-top:16px;display:flex;justify-content:space-between;gap:20px;box-shadow:0 20px 50px rgba(0,0,0,.14);align-items:center}
 .current-left h1{font-size:clamp(28px,5vw,44px);line-height:1;font-weight:900}
 .current-left p{color:var(--muted);font-weight:600;margin-top:6px}
@@ -60,7 +66,4 @@ body[data-condition="storm"]{background:linear-gradient(135deg,#0f172a,#334155,#
   .search-btn{width:100%}
   .section-head{flex-direction:column;align-items:flex-start;gap:4px}
 }
-.quick-cities{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
-.quick-cities::-webkit-scrollbar{display:none}
-.quick-cities button{flex:0 0 auto;border:0;background:rgba(255,255,255,.92);padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.10)}
-.quick-cities button:active{background:#0f172a;color:#fff}
+
