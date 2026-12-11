@@ -58,3 +58,7 @@ body[data-condition="clear"]{background:linear-gradient(135deg,#0ea5e9,#6366f1,#
   .search-btn{width:100%}
   .section-head{flex-direction:column;align-items:flex-start;gap:4px}
 }
+.quick-cities{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.quick-cities::-webkit-scrollbar{display:none}
+.quick-cities button{flex:0 0 auto;border:0;background:rgba(255,255,255,.92);padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.10)}
+.quick-cities button:active{background:#0f172a;color:#fff}
