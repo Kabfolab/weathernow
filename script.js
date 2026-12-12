@@ -13,10 +13,22 @@ function toFahrenheit(c) { return Math.round(c * 9 / 5 + 32); }
 function formatTemp(c) { return unit === "C" ? `${Math.round(c)}°C` : `${toFahrenheit(c)}°F`; }
 function dayName(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-NG", { weekday: "short" }); }
 function fullDate(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-NG", { day: "numeric", month: "short" }); }
+function displayCondition(condition) {
+  if (condition === "clear-night") return "Clear Night";
+  if (condition === "sunny") return "Sunny";
+  if (condition === "cloudy") return "Cloudy";
+  if (condition === "rain") return "Rain";
+  if (condition === "storm") return "Storm";
+  if (condition === "snow") return "Snow";
+  return condition;
+}
 
 // ---------- WEEK 3: weather_code -> your condition names ----------
-function codeToCondition(code) {
-  if (code === 0 || code === 1) return "sunny";
+function codeToCondition(code, isDay) {
+  if (code === 0 || code === 1) {
+    if (isDay === 0) return "clear-night";
+    return "sunny";
+  }
   if (code === 2 || code === 3) return "cloudy";
   if (code === 45 || code === 48) return "cloudy";
   if (code >= 51 && code <= 67) return "rain";
@@ -26,7 +38,7 @@ function codeToCondition(code) {
   return "cloudy";
 }
 function getWeatherEmoji(condition) {
-  const map = { sunny: "☀️", clear: "🌤️", cloudy: "☁️", rain: "🌧️", storm: "⛈️", snow: "❄️" };
+  const map = { sunny: "☀️", clear: "🌤️", "clear-night": "🌙", cloudy: "☁️", rain: "🌧️", storm: "⛈️", snow: "❄️" };
   return map[condition] || "🌤️";
 }
 
@@ -40,7 +52,7 @@ async function getCoordinates(city) {
 }
 
 async function getWeather(lat, lon) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,apparent_temperature,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day,wind_speed_10m,relative_humidity_2m,apparent_temperature,pressure_msl&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`;
   const res = await fetch(url);
   if (!res.ok) throw new Error("network");
   return await res.json();
@@ -65,7 +77,7 @@ async function getPlaceNameFromCoords(lat, lon) {
 function mapApiToSample(place, api) {
   const cur = api.current;
   const daily = api.daily;
-  const cond = codeToCondition(cur.weather_code);
+  const cond = codeToCondition(cur.weather_code, cur.is_day);
   return {
     city: place.name,
     country: place.country || "",
@@ -73,6 +85,7 @@ function mapApiToSample(place, api) {
       tempC: Math.round(cur.temperature_2m),
       feelsLikeC: Math.round(cur.apparent_temperature),
       condition: cond,
+      isDay: cur.is_day,
       humidity: cur.relative_humidity_2m,
       windKmh: Math.round(cur.wind_speed_10m),
       pressure: Math.round(cur.pressure_msl || 1012),
@@ -83,7 +96,7 @@ function mapApiToSample(place, api) {
       date: date,
       highC: Math.round(daily.temperature_2m_max[i]),
       lowC: Math.round(daily.temperature_2m_min[i]),
-      condition: codeToCondition(daily.weather_code[i])
+      condition: codeToCondition(daily.weather_code[i], 1)
     }))
   };
 }
@@ -102,7 +115,7 @@ function renderCurrent(data) {
     </div>
     <div class="current-right">
       <div class="current-emoji">${getWeatherEmoji(c.condition)}</div>
-      <div class="condition">${c.condition}</div>
+      <div class="condition">${displayCondition(c.condition)}</div>
       <div class="feels">H: ${formatTemp(data.daily[0].highC)} • L: ${formatTemp(data.daily[0].lowC)}</div>
     </div>
   `;
@@ -121,7 +134,7 @@ function renderForecast(days) {
       <div class="emoji">${getWeatherEmoji(d.condition)}</div>
       <div class="temp">${formatTemp(d.highC)}</div>
       <div class="low">${formatTemp(d.lowC)}</div>
-      <div class="cond">${d.condition}</div>
+      <div class="cond">${displayCondition(d.condition)}</div>
     </article>
   `).join("");
 }
@@ -211,7 +224,6 @@ async function getWeatherByLocation(){
     try{
       const lat = pos.coords.latitude;
       const lon = pos.coords.longitude;
-      // Get weather + real city name in parallel
       const [apiData, place] = await Promise.all([
         getWeather(lat, lon),
         getPlaceNameFromCoords(lat, lon)
