@@ -46,6 +46,21 @@ async function getWeather(lat, lon) {
   return await res.json();
 }
 
+// Reverse geocoding: lat/lon -> real city name like "Gombe"
+async function getPlaceNameFromCoords(lat, lon) {
+  try {
+    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+    if (!res.ok) return { name: "Your Location", country: "" };
+    const data = await res.json();
+    return {
+      name: data.city || data.locality || data.principalSubdivision || "Your Location",
+      country: data.countryName || ""
+    };
+  } catch (e) {
+    return { name: "Your Location", country: "" };
+  }
+}
+
 // Convert API data -> same shape as your Week 2 sampleWeather
 function mapApiToSample(place, api) {
   const cur = api.current;
@@ -175,12 +190,65 @@ searchForm.addEventListener("submit", (e) => {
   searchCity(city);
 });
 
+// ---------- USE MY LOCATION - STRETCH GOAL ----------
+const locationBtn = document.getElementById('locationBtn');
+
+async function getWeatherByLocation(){
+  const msg = document.getElementById("searchMsg");
+
+  if(!navigator.geolocation){
+    msg.textContent = "⚠️ Geolocation is not supported by your browser.";
+    msg.classList.remove("ok");
+    return;
+  }
+
+  locationBtn.disabled = true;
+  locationBtn.textContent = '📍 Locating...';
+  msg.textContent = "⏳ Getting your location...";
+  msg.classList.add("ok");
+
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    try{
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      // Get weather + real city name in parallel
+      const [apiData, place] = await Promise.all([
+        getWeather(lat, lon),
+        getPlaceNameFromCoords(lat, lon)
+      ]);
+      sampleWeather = mapApiToSample(place, apiData);
+      msg.textContent = `✅ Showing live weather for ${place.name}`;
+      msg.classList.add("ok");
+      renderAll();
+    }catch(err){
+      msg.textContent = "⚠️ Network error. Check your connection and try again.";
+      msg.classList.remove("ok");
+    }finally{
+      locationBtn.disabled = false;
+      locationBtn.textContent = '📍 Use my location';
+    }
+  }, (err) => {
+    locationBtn.disabled = false;
+    locationBtn.textContent = '📍 Use my location';
+    if(err.code === 1){
+      msg.textContent = "⚠️ Location permission denied. Please allow location to use this feature.";
+    } else {
+      msg.textContent = "⚠️ Could not get your location. Try searching a city instead.";
+    }
+    msg.classList.remove("ok");
+  });
+}
+
+if(locationBtn){
+  locationBtn.addEventListener('click', getWeatherByLocation);
+}
+
 // ---------- QUICK CITIES ----------
 document.querySelectorAll(".quick-cities button").forEach(btn => {
   btn.addEventListener("click", () => searchCity(btn.dataset.city));
 });
 
 // ---------- INIT ----------
-// Show loading first, then load Lagos from real API
+// Show loading first, then load Jos from real API
 renderAll();
 searchCity("Jos");
