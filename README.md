@@ -4,7 +4,7 @@
 Week 3 at SkillMe
 Live weather for any city, built with JavaScript and Open-Meteo API.
 
-Live Demo: https://kabfolab.github.io/weatherno
+Live Demo: https://kabfolab.github.io/weathernow/
 
 
 
@@ -35,7 +35,7 @@ Live Demo: https://kabfolab.github.io/weatherno
 
 ## How to test
 
-1. Open the live demo: https://kabfolab.github.io/weatherno
+1. Open the live demo: https://kabfolab.github.io/weathernow/
 2. Search `London` or any city, it should show real live temperature and 7 days forecast
 3. Search `abcxyz123`, it should show `City not found`
 4. Turn off Wi-Fi, search `Abuja`, it should show `Network error`
