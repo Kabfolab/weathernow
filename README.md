@@ -28,6 +28,7 @@ Live Demo: https://kabfolab.github.io/weathernow/
     - `City not found` for fake cities
     - `Network error` with `try/catch` when Wi-Fi or mobile data is off
 - Disabled the Search button while loading to prevent multiple requests
+- Background changes based on weather condition, for example sunny, rainy, cloudy, and stormy
 - Added quick search example cities: Jos, Kano, Lagos, Abuja, Enugu, Port Harcourt, London, New York, Dubai, Tokyo
 - Added a Use My Location button with `navigator.geolocation` plus real city name, for example Gombe
 
