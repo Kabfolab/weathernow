@@ -25,6 +25,17 @@ body[data-condition="storm"]{background:linear-gradient(135deg,#0f172a,#334155,#
 .search-btn{background:#0f172a;color:#fff;border:0;padding:13px 22px;border-radius:14px;font-weight:800;cursor:pointer}
 .search-msg{width:100%;font-size:13px;font-weight:600;color:#dc2626;min-height:18px}
 .search-msg.ok{color:#059669}
+.location-btn{
+  background:#eef2ff;
+  color:#1d4ed8;
+  border:1px solid #c7d2fe;
+  padding:10px 14px;
+  border-radius:999px;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.location-btn:disabled{opacity:.6;cursor:not-allowed}
 .quick-cities{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
 .quick-cities::-webkit-scrollbar{display:none}
 .quick-cities button{flex:0 0 auto;border:0;background:rgba(255,255,255,.92);padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.10)}
