@@ -1,9 +1,12 @@
 # WeatherNow — City Weather Dashboard
 
+
 Week 3 at SkillMe
 Live weather for any city, built with JavaScript and Open-Meteo API.
 
 Live Demo: https://kabfolab.github.io/weatherno
+
+
 
 ## Features
 
@@ -28,13 +31,17 @@ Live Demo: https://kabfolab.github.io/weatherno
 - Added quick search example cities: Jos, Kano, Lagos, Abuja, Enugu, Port Harcourt, London, New York, Dubai, Tokyo
 - Added a Use My Location button with `navigator.geolocation` plus real city name, for example Gombe
 
+
+
 ## How to test
 
-1. Open the live demo
-2. Search `London`, it should show real live temperature and 7 days forecast
-3. Search `Xyzabc123`, it should show `City not found`
+1. Open the live demo: https://kabfolab.github.io/weatherno
+2. Search `London` or any city, it should show real live temperature and 7 days forecast
+3. Search `abcxyz123`, it should show `City not found`
 4. Turn off Wi-Fi, search `Abuja`, it should show `Network error`
 5. Click `°F`, all temperatures should change
+
+
 
 ## Tech
 
