@@ -7,6 +7,7 @@ body[data-condition="rain"]{background:linear-gradient(135deg,#1e3a8a,#334155,#0
 body[data-condition="clear"]{background:linear-gradient(135deg,#0ea5e9,#6366f1,#a855f7)}
 body[data-condition="snow"]{background:linear-gradient(135deg,#e0f2fe,#94a3b8,#64748b)}
 body[data-condition="storm"]{background:linear-gradient(135deg,#0f172a,#334155,#475569)}
+body[data-condition="clear-night"]{background: linear-gradient(180deg, #0f172a, #1e293b);color: #fff;}
 .bg-orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.45;z-index:0}
 .orb-1{width:320px;height:320px;background:#fff;top:-80px;right:-60px}
 .orb-2{width:280px;height:280px;background:#fde68a;bottom:-60px;left:-60px}
